@@ -1,6 +1,6 @@
 /**
- * Đổi mật khẩu 1 account (admin hoặc employee) từ terminal.
- *   npm run user:password -- <username>
+ * Đổi mật khẩu 1 tài khoản (theo SĐT) từ terminal.
+ *   npm run user:password -- <SĐT>   (vd 0900000001)
  * Mật khẩu nhập ẩn (không hiện, không lưu vào shell history).
  * Sau khi đổi: mọi phiên đăng nhập cũ của account đó bị đăng xuất.
  *
@@ -12,6 +12,7 @@ import { and, eq } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { createDb } from "../src/db/client";
 import { account, session, user } from "../src/db/schema";
+import { normalizePhone } from "../src/lib/phone";
 
 const MIN_LEN = 8; // khớp minPasswordLength trong src/lib/auth.ts
 const MAX_LEN = 128;
@@ -36,9 +37,9 @@ function askHidden(question: string): Promise<string> {
 }
 
 async function main() {
-  const username = process.argv[2]?.trim().toLowerCase();
+  const username = normalizePhone(process.argv[2] ?? "");
   if (!username) {
-    console.error("Cách dùng: npm run user:password -- <username>");
+    console.error("Cách dùng: npm run user:password -- <SĐT>");
     process.exit(1);
   }
 
@@ -68,6 +69,7 @@ async function main() {
       .where(and(eq(account.userId, u.id), eq(account.providerId, "credential")))
       .returning({ id: account.id });
     if (updated.length === 0) throw new Error("Account không có đăng nhập bằng mật khẩu");
+    await tx.update(user).set({ failedLoginCount: 0, lockedUntil: null }).where(eq(user.id, u.id));
     await tx.delete(session).where(eq(session.userId, u.id));
   });
 

@@ -1,5 +1,5 @@
 {
-  "id": "bbd5a73b-b9ba-4fd8-b413-dcd231a42fab",
+  "id": "baea2de0-d982-4a17-b890-bc193877de8d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -111,8 +111,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.customer": {
-      "name": "customer",
+    "public.area": {
+      "name": "area",
       "schema": "",
       "columns": {
         "id": {
@@ -150,6 +150,80 @@
       },
       "indexes": {},
       "foreignKeys": {
+        "area_created_by_user_id_fk": {
+          "name": "area_created_by_user_id_fk",
+          "tableFrom": "area",
+          "tableTo": "user",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "area_name_key_unique": {
+          "name": "area_name_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.customer": {
+      "name": "customer",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
         "customer_created_by_user_id_fk": {
           "name": "customer_created_by_user_id_fk",
           "tableFrom": "customer",
@@ -160,20 +234,213 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
+          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "customer_name_key_unique": {
-          "name": "customer_name_key_unique",
+        "customer_phone_unique": {
+          "name": "customer_phone_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "name_key"
+            "phone"
           ]
         }
       },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.customer_address": {
+      "name": "customer_address",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address_key": {
+          "name": "address_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "area_id": {
+          "name": "area_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "customer_address_key": {
+          "name": "customer_address_key",
+          "columns": [
+            {
+              "expression": "customer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "address_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "customer_address_customer_id_customer_id_fk": {
+          "name": "customer_address_customer_id_customer_id_fk",
+          "tableFrom": "customer_address",
+          "tableTo": "customer",
+          "columnsFrom": [
+            "customer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "customer_address_area_id_area_id_fk": {
+          "name": "customer_address_area_id_area_id_fk",
+          "tableFrom": "customer_address",
+          "tableTo": "area",
+          "columnsFrom": [
+            "area_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.customer_device": {
+      "name": "customer_device",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "device_type": {
+          "name": "device_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "brand": {
+          "name": "brand",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "device_key": {
+          "name": "device_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "customer_device_key": {
+          "name": "customer_device_key",
+          "columns": [
+            {
+              "expression": "customer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "device_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "customer_device_customer_id_customer_id_fk": {
+          "name": "customer_device_customer_id_customer_id_fk",
+          "tableFrom": "customer_device",
+          "tableTo": "customer",
+          "columnsFrom": [
+            "customer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -189,8 +456,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "request_id": {
-          "name": "request_id",
+        "order_id": {
+          "name": "order_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -213,17 +480,11 @@
           "primaryKey": false,
           "notNull": false
         },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_by": {
           "name": "created_by",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
@@ -247,11 +508,11 @@
         }
       },
       "indexes": {
-        "money_line_request_idx": {
-          "name": "money_line_request_idx",
+        "money_line_order_idx": {
+          "name": "money_line_order_idx",
           "columns": [
             {
-              "expression": "request_id",
+              "expression": "order_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -264,12 +525,12 @@
         }
       },
       "foreignKeys": {
-        "money_line_request_id_request_id_fk": {
-          "name": "money_line_request_id_request_id_fk",
+        "money_line_order_id_service_order_id_fk": {
+          "name": "money_line_order_id_service_order_id_fk",
           "tableFrom": "money_line",
-          "tableTo": "request",
+          "tableTo": "service_order",
           "columnsFrom": [
-            "request_id"
+            "order_id"
           ],
           "columnsTo": [
             "id"
@@ -287,7 +548,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
+          "onDelete": "no action",
           "onUpdate": "no action"
         },
         "money_line_updated_by_user_id_fk": {
@@ -300,7 +561,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
+          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
@@ -308,19 +569,340 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "money_line_kind_chk": {
-          "name": "money_line_kind_chk",
+        "money_line_kind_check": {
+          "name": "money_line_kind_check",
           "value": "\"money_line\".\"kind\" in ('income','expense')"
         },
-        "money_line_amount_chk": {
-          "name": "money_line_amount_chk",
-          "value": "\"money_line\".\"amount\" > 0"
+        "money_line_amount_check": {
+          "name": "money_line_amount_check",
+          "value": "\"money_line\".\"amount\" > 0 and \"money_line\".\"amount\" <= 1000000000000"
         },
-        "money_line_source_chk": {
-          "name": "money_line_source_chk",
-          "value": "\"money_line\".\"kind\" = 'income' or (\"money_line\".\"source\" is not null and length(trim(\"money_line\".\"source\")) > 0)"
+        "money_line_expense_note_check": {
+          "name": "money_line_expense_note_check",
+          "value": "\"money_line\".\"kind\" = 'income' or length(trim(coalesce(\"money_line\".\"note\", ''))) > 0"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.order_assignee": {
+      "name": "order_assignee",
+      "schema": "",
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "assigned_by": {
+          "name": "assigned_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "assigned_at": {
+          "name": "assigned_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "order_assignee_user_idx": {
+          "name": "order_assignee_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "order_assignee_order_id_service_order_id_fk": {
+          "name": "order_assignee_order_id_service_order_id_fk",
+          "tableFrom": "order_assignee",
+          "tableTo": "service_order",
+          "columnsFrom": [
+            "order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "order_assignee_user_id_user_id_fk": {
+          "name": "order_assignee_user_id_user_id_fk",
+          "tableFrom": "order_assignee",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "order_assignee_assigned_by_user_id_fk": {
+          "name": "order_assignee_assigned_by_user_id_fk",
+          "tableFrom": "order_assignee",
+          "tableTo": "user",
+          "columnsFrom": [
+            "assigned_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "order_assignee_order_id_user_id_pk": {
+          "name": "order_assignee_order_id_user_id_pk",
+          "columns": [
+            "order_id",
+            "user_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.order_counter": {
+      "name": "order_counter",
+      "schema": "",
+      "columns": {
+        "day": {
+          "name": "day",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "last": {
+          "name": "last",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.order_event": {
+      "name": "order_event",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "changes": {
+          "name": "changes",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "order_event_order_idx": {
+          "name": "order_event_order_idx",
+          "columns": [
+            {
+              "expression": "order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "order_event_order_id_service_order_id_fk": {
+          "name": "order_event_order_id_service_order_id_fk",
+          "tableFrom": "order_event",
+          "tableTo": "service_order",
+          "columnsFrom": [
+            "order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "order_event_actor_id_user_id_fk": {
+          "name": "order_event_actor_id_user_id_fk",
+          "tableFrom": "order_event",
+          "tableTo": "user",
+          "columnsFrom": [
+            "actor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.order_note": {
+      "name": "order_note",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "order_note_order_idx": {
+          "name": "order_note_order_idx",
+          "columns": [
+            {
+              "expression": "order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "order_note_order_id_service_order_id_fk": {
+          "name": "order_note_order_id_service_order_id_fk",
+          "tableFrom": "order_note",
+          "tableTo": "service_order",
+          "columnsFrom": [
+            "order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "order_note_created_by_user_id_fk": {
+          "name": "order_note_created_by_user_id_fk",
+          "tableFrom": "order_note",
+          "tableTo": "user",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.rate_limit": {
@@ -368,8 +950,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.request": {
-      "name": "request",
+    "public.service_order": {
+      "name": "service_order",
       "schema": "",
       "columns": {
         "id": {
@@ -381,24 +963,7 @@
         },
         "code": {
           "name": "code",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "request_code_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "work_date": {
-          "name": "work_date",
-          "type": "date",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -408,14 +973,51 @@
           "primaryKey": false,
           "notNull": true
         },
-        "location": {
-          "name": "location",
+        "address_id": {
+          "name": "address_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "device_id": {
+          "name": "device_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "service_type": {
+          "name": "service_type",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "description": {
-          "name": "description",
+        "issue_description": {
+          "name": "issue_description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "urgency": {
+          "name": "urgency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'normal'"
+        },
+        "service_mode": {
+          "name": "service_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "appointment_at": {
+          "name": "appointment_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "channel": {
+          "name": "channel",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -425,10 +1027,10 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'waiting'"
+          "default": "'new'"
         },
-        "cancel_reason": {
-          "name": "cancel_reason",
+        "status_reason": {
+          "name": "status_reason",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -444,7 +1046,7 @@
           "name": "created_by",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
@@ -468,38 +1070,8 @@
         }
       },
       "indexes": {
-        "request_work_date_idx": {
-          "name": "request_work_date_idx",
-          "columns": [
-            {
-              "expression": "work_date",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "request_customer_idx": {
-          "name": "request_customer_idx",
-          "columns": [
-            {
-              "expression": "customer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "request_status_idx": {
-          "name": "request_status_idx",
+        "service_order_status_idx": {
+          "name": "service_order_status_idx",
           "columns": [
             {
               "expression": "status",
@@ -512,104 +1084,42 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        }
-      },
-      "foreignKeys": {
-        "request_customer_id_customer_id_fk": {
-          "name": "request_customer_id_customer_id_fk",
-          "tableFrom": "request",
-          "tableTo": "customer",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
         },
-        "request_created_by_user_id_fk": {
-          "name": "request_created_by_user_id_fk",
-          "tableFrom": "request",
-          "tableTo": "user",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "request_updated_by_user_id_fk": {
-          "name": "request_updated_by_user_id_fk",
-          "tableFrom": "request",
-          "tableTo": "user",
-          "columnsFrom": [
-            "updated_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "request_code_unique": {
-          "name": "request_code_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "code"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {
-        "request_status_chk": {
-          "name": "request_status_chk",
-          "value": "\"request\".\"status\" in ('waiting','in_progress','done','cancelled')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.request_assignee": {
-      "name": "request_assignee",
-      "schema": "",
-      "columns": {
-        "request_id": {
-          "name": "request_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "assigned_by": {
-          "name": "assigned_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "assigned_at": {
-          "name": "assigned_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "assignee_user_idx": {
-          "name": "assignee_user_idx",
+        "service_order_created_idx": {
+          "name": "service_order_created_idx",
           "columns": [
             {
-              "expression": "user_id",
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_order_appointment_idx": {
+          "name": "service_order_appointment_idx",
+          "columns": [
+            {
+              "expression": "appointment_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "service_order_customer_idx": {
+          "name": "service_order_customer_idx",
+          "columns": [
+            {
+              "expression": "customer_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -622,25 +1132,12 @@
         }
       },
       "foreignKeys": {
-        "request_assignee_request_id_request_id_fk": {
-          "name": "request_assignee_request_id_request_id_fk",
-          "tableFrom": "request_assignee",
-          "tableTo": "request",
+        "service_order_customer_id_customer_id_fk": {
+          "name": "service_order_customer_id_customer_id_fk",
+          "tableFrom": "service_order",
+          "tableTo": "customer",
           "columnsFrom": [
-            "request_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "request_assignee_user_id_user_id_fk": {
-          "name": "request_assignee_user_id_user_id_fk",
-          "tableFrom": "request_assignee",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
+            "customer_id"
           ],
           "columnsTo": [
             "id"
@@ -648,32 +1145,88 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "request_assignee_assigned_by_user_id_fk": {
-          "name": "request_assignee_assigned_by_user_id_fk",
-          "tableFrom": "request_assignee",
-          "tableTo": "user",
+        "service_order_address_id_customer_address_id_fk": {
+          "name": "service_order_address_id_customer_address_id_fk",
+          "tableFrom": "service_order",
+          "tableTo": "customer_address",
           "columnsFrom": [
-            "assigned_by"
+            "address_id"
           ],
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "service_order_device_id_customer_device_id_fk": {
+          "name": "service_order_device_id_customer_device_id_fk",
+          "tableFrom": "service_order",
+          "tableTo": "customer_device",
+          "columnsFrom": [
+            "device_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "service_order_created_by_user_id_fk": {
+          "name": "service_order_created_by_user_id_fk",
+          "tableFrom": "service_order",
+          "tableTo": "user",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "service_order_updated_by_user_id_fk": {
+          "name": "service_order_updated_by_user_id_fk",
+          "tableFrom": "service_order",
+          "tableTo": "user",
+          "columnsFrom": [
+            "updated_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "request_assignee_request_id_user_id_pk": {
-          "name": "request_assignee_request_id_user_id_pk",
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "service_order_code_unique": {
+          "name": "service_order_code_unique",
+          "nullsNotDistinct": false,
           "columns": [
-            "request_id",
-            "user_id"
+            "code"
           ]
         }
       },
-      "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "service_order_status_check": {
+          "name": "service_order_status_check",
+          "value": "\"service_order\".\"status\" in ('new','assigned','postponed','done','cancelled')"
+        },
+        "service_order_urgency_check": {
+          "name": "service_order_urgency_check",
+          "value": "\"service_order\".\"urgency\" in ('normal','urgent')"
+        },
+        "service_order_mode_check": {
+          "name": "service_order_mode_check",
+          "value": "\"service_order\".\"service_mode\" in ('onsite','workshop')"
+        },
+        "service_order_reason_check": {
+          "name": "service_order_reason_check",
+          "value": "\"service_order\".\"status\" not in ('postponed','cancelled') or length(trim(coalesce(\"service_order\".\"status_reason\", ''))) > 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.session": {
@@ -716,11 +1269,19 @@
           "primaryKey": false,
           "notNull": true
         },
-        "impersonated_by": {
-          "name": "impersonated_by",
-          "type": "text",
+        "remember_me": {
+          "name": "remember_me",
+          "type": "boolean",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "default": true
+        },
+        "last_active_at": {
+          "name": "last_active_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         },
         "created_at": {
           "name": "created_at",
@@ -737,7 +1298,23 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "session_user_idx": {
+          "name": "session_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "session_user_id_user_id_fk": {
           "name": "session_user_id_user_id_fk",
@@ -818,25 +1395,63 @@
           "name": "role",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
-          "default": "'employee'"
+          "notNull": true,
+          "default": "'technician'"
         },
         "banned": {
           "name": "banned",
           "type": "boolean",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "default": false
         },
-        "ban_reason": {
-          "name": "ban_reason",
-          "type": "text",
+        "banned_at": {
+          "name": "banned_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
-        "ban_expires": {
-          "name": "ban_expires",
+        "joined_at": {
+          "name": "joined_at",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "work_status": {
+          "name": "work_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "absent_from": {
+          "name": "absent_from",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "absent_to": {
+          "name": "absent_to",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "failed_login_count": {
+          "name": "failed_login_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "locked_until": {
+          "name": "locked_until",
           "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -855,7 +1470,24 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "user_single_super_admin": {
+          "name": "user_single_super_admin",
+          "columns": [
+            {
+              "expression": "role",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"user\".\"role\" = 'super_admin'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
@@ -875,7 +1507,20 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "user_role_check": {
+          "name": "user_role_check",
+          "value": "\"user\".\"role\" in ('super_admin','sale_admin','technician')"
+        },
+        "user_work_status_check": {
+          "name": "user_work_status_check",
+          "value": "\"user\".\"work_status\" in ('active','absent')"
+        },
+        "user_absent_range_check": {
+          "name": "user_absent_range_check",
+          "value": "\"user\".\"work_status\" = 'active' or (\"user\".\"absent_from\" is not null and \"user\".\"absent_to\" is not null and \"user\".\"absent_from\" <= \"user\".\"absent_to\")"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.verification": {

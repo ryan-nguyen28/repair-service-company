@@ -7,12 +7,19 @@ const geistSans = Geist({ variable: "--font-sans", subsets: ["latin", "vietnames
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Sổ Thu Chi", template: "%s · Sổ Thu Chi" },
-  description: "Ghi chép và tổng hợp thu/chi theo công việc",
+  title: { default: "Quản Lý Công Việc", template: "%s · Quản Lý Công Việc" },
+  description: "Tạo và quản lý công việc",
   robots: { index: false, follow: false },
-};
+}
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#020617" },
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

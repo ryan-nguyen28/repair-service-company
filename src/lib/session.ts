@@ -1,55 +1,85 @@
 import "server-only";
+import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import { cache } from "react";
+import { db } from "@/db";
+import { session as sessionTable, user as userTable } from "@/db/schema";
 import { auth } from "@/lib/auth";
-
-export type Role = "admin" | "employee";
+import { can, isRole, type Permission, type Role } from "@/lib/roles";
+import { touchSession } from "@/server/auth/login-policy";
 
 export type CurrentUser = {
   id: string;
   name: string;
-  username: string | null;
+  phone: string | null;
   role: Role;
 };
 
-/** Đọc session thật từ DB (không chỉ dựa vào cookie). Cache trong 1 request. */
+/**
+ * Phiên thật từ DB (không chỉ dựa vào cookie). Cache trong 1 request.
+ * Chặn: tài khoản bị khoá, vai trò lạ, phiên quá 8h không hoạt động.
+ */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session || session.user.banned) return null;
-  return {
-    id: session.user.id,
-    name: session.user.name,
-    username: session.user.username ?? null,
-    role: session.user.role === "admin" ? "admin" : "employee",
-  };
+  const s = await auth.api.getSession({ headers: await headers() });
+  if (!s) return null;
+  const [row] = await db
+    .select({
+      sessionId: sessionTable.id,
+      rememberMe: sessionTable.rememberMe,
+      lastActiveAt: sessionTable.lastActiveAt,
+      name: userTable.name,
+      phone: userTable.username,
+      role: userTable.role,
+      banned: userTable.banned,
+    })
+    .from(sessionTable)
+    .innerJoin(userTable, eq(userTable.id, sessionTable.userId))
+    .where(eq(sessionTable.id, s.session.id));
+  if (!row || row.banned || !isRole(row.role)) return null;
+  const alive = await touchSession(
+    db,
+    { id: row.sessionId, rememberMe: row.rememberMe, lastActiveAt: row.lastActiveAt },
+    new Date(),
+  );
+  if (!alive) return null;
+  return { id: s.user.id, name: row.name, phone: row.phone, role: row.role };
 });
 
-/** Dùng trong page/layout: chưa login → về /login. */
+/** Page/layout: chưa đăng nhập → /login */
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   return user;
 }
 
-export class AuthError extends Error {}
-
-/** Dùng trong page/layout chỉ dành cho Admin. */
-export async function requireAdmin(): Promise<CurrentUser> {
+/** Page/layout: không có quyền → trang 403 */
+export async function requirePermission(permission: Permission): Promise<CurrentUser> {
   const user = await requireUser();
-  if (user.role !== "admin") redirect("/");
+  if (!can(user.role, permission)) forbidden();
   return user;
 }
 
-/** Dùng trong server action: ném lỗi thay vì redirect. */
+export class AuthError extends Error {
+  constructor(
+    message: string,
+    readonly code: "UNAUTHENTICATED" | "FORBIDDEN",
+  ) {
+    super(message);
+  }
+}
+
+/** Server action: ném lỗi thay vì redirect */
 export async function assertUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) throw new AuthError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+  if (!user) throw new AuthError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "UNAUTHENTICATED");
   return user;
 }
 
-export async function assertAdmin(): Promise<CurrentUser> {
+export async function assertPermission(...anyOf: Permission[]): Promise<CurrentUser> {
   const user = await assertUser();
-  if (user.role !== "admin") throw new AuthError("Chỉ Admin mới được thực hiện thao tác này.");
+  if (!anyOf.some((p) => can(user.role, p))) {
+    throw new AuthError("Bạn không có quyền thực hiện thao tác này.", "FORBIDDEN");
+  }
   return user;
 }

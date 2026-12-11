@@ -5,8 +5,22 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1796485899763,
+      "when": 1796671520549,
       "tag": "0000_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796741854477,
+      "tag": "0001_payment_method",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796992399159,
+      "tag": "0002_remittance",
       "breakpoints": true
     }
   ]

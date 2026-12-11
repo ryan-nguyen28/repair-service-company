@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ["@electric-sql/pglite"],
   poweredByHeader: false,
+  // forbidden() → trang 403 khi không đủ quyền (SA-102)
+  experimental: { authInterrupts: true },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

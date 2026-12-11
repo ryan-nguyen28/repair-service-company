@@ -1,5 +1,5 @@
 {
-  "name": "so-thu-chi",
+  "name": "quan-ly-cong-viec",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,7 +11,8 @@
     "db:setup": "tsx --env-file=.env.local scripts/db-setup.ts",
     "typecheck": "tsc --noEmit",
     "user:password": "tsx --env-file=.env.local scripts/set-password.ts",
-    "db:setup:prod": "tsx --env-file=.env.production.local scripts/db-setup.ts"
+    "db:setup:prod": "tsx --env-file=.env.production.local scripts/db-setup.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
@@ -46,6 +47,7 @@
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }

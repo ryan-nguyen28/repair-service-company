@@ -2,8 +2,9 @@
 
 import { Input } from "@/components/ui/input";
 import { formatNumber, parseAmount } from "@/lib/format";
-import { MAX_AMOUNT } from "@/lib/validation";
 import { cn } from "@/lib/utils";
+
+const MAX_AMOUNT = 1_000_000_000_000;
 
 type Props = Omit<React.ComponentProps<typeof Input>, "value" | "onChange" | "type"> & {
   value: number | null;

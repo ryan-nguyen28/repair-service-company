@@ -17,14 +17,23 @@ export function useUrlFilters() {
       else params.delete(k);
     }
     params.delete("page"); // đổi bộ lọc → về trang 1
+    params.delete("cpage");
     const qs = params.toString();
     startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }
 
-  function reset() {
-    startTransition(() => router.replace(pathname, { scroll: false }));
+  /** Xoá mọi bộ lọc, giữ lại các tham số điều hướng (vd: tab) */
+  function reset(keep: string[] = []) {
+    const params = new URLSearchParams();
+    for (const k of keep) {
+      const v = sp.get(k);
+      if (v) params.set(k, v);
+    }
+    const qs = params.toString();
+    startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }
 
-  const hasAny = [...sp.keys()].some((k) => k !== "page");
+  /** Có bộ lọc nào đang bật (bỏ qua phân trang + tham số điều hướng) */
+  const hasAny = [...sp.keys()].some((k) => !["page", "cpage", "tab", "view"].includes(k));
   return { sp, apply, reset, pending, hasAny };
 }

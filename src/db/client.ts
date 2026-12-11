@@ -29,3 +29,4 @@ export function createDb() {
 }
 
 export type DB = ReturnType<typeof createDb>;
+export type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
